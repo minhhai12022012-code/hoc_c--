@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Early Christmas ✨ Yến Nhi</title>
+
+  <!-- Google Fonts hỗ trợ tiếng Việt có dấu hoàn hảo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 cho cây thông Rubik 3D & Raycasting -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & LIQUID GLASS UI SYSTEM
+       ========================================================================== */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-script: 'Dancing Script', cursive;
+      --font-vibes: 'Great Vibes', cursive;
+
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+
+      --glass-bg: rgba(255, 255, 255, 0.46);
+      --glass-bg-strong: rgba(255, 255, 255, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.84);
+      --glass-shadow:
+        0 20px 50px rgba(96, 165, 250, 0.22),
+        0 8px 24px rgba(244, 114, 182, 0.14),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       2. NỀN GRADIENT TƯƠI SÁNG RỰC RỠ & KHỐI CẦU ÁNH SÁNG PASTEL
+       ========================================================================== */
+    body {
+      background: linear-gradient(
+        135deg,
+        #bfe8ff 0%,
+        #e6f6ff 22%,
+        #ffffff 42%,
+        #ffe3f1 68%,
+        #fff1cc 100%
+      );
+      background-size: 300% 300%;
+      animation: bgMeshFlow 18s ease-in-out infinite alternate;
+      position: relative;
+    }
+
+    @keyframes bgMeshFlow {
+      0% { background-position: 0% 35%; }
+      50% { background-position: 100% 60%; }
+      100% { background-position: 25% 100%; }
+    }
+
+    .ambient-orbs {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.72;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 46vw; height: 46vw; max-width: 540px; max-height: 540px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.55), rgba(167, 243, 208, 0.25));
+      top: -14%; left: -10%;
+      animation: floatOrb1 16s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 48vw; height: 48vw; max-width: 560px; max-height: 560px;
+      background: radial-gradient(circle, rgba(251, 182, 206, 0.65), rgba(237, 228, 255, 0.25));
+      bottom: -15%; right: -10%;
+      animation: floatOrb2 19s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 36vw; height: 36vw; max-width: 420px; max-height: 420px;
+      background: radial-gradient(circle, rgba(253, 224, 155, 0.72), rgba(254, 243, 199, 0.2));
+      top: 42%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: floatOrb3 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(8vw, 7vh) scale(1.12); }
+    }
+    @keyframes floatOrb2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-8vw, -7vh) scale(1.14); }
+    }
+    @keyframes floatOrb3 {
+      0% { transform: translate(-50%, -50%) scale(0.96); }
+      100% { transform: translate(-38%, -58%) scale(1.12); }
+    }
+
+    /* ==========================================================================
+       3. NHÂN VẬT CHIIKAWA, HACHIWARE, USAGI TRÔI NHẸ TRONG BONG BÓNG KÍNH
+       ========================================================================== */
+    .chiikawa-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .chii-float {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.22));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 14px 32px rgba(96, 165, 250, 0.18),
+        inset 0 2px 6px rgba(255, 255, 255, 0.96);
+      opacity: 0.94;
+      will-change: transform;
+    }
+
+    .chii-float svg {
+      width: 84%;
+      height: 84%;
+      filter: drop-shadow(0 4px 8px rgba(148, 163, 184, 0.18));
+    }
+
+    .chii-pos-1 {
+      width: clamp(92px, 12vw, 138px);
+      height: clamp(92px, 12vw, 138px);
+      left: max(14px, 4vw);
+      top: 22%;
+      animation: chiiBob1 6.4s ease-in-out infinite;
+    }
+
+    .chii-pos-2 {
+      width: clamp(90px, 11.5vw, 132px);
+      height: clamp(90px, 11.5vw, 132px);
+      right: max(14px, 4.5vw);
+      top: 25%;
+      animation: chiiBob2 7.1s ease-in-out infinite;
+    }
+
+    .chii-pos-3 {
+      width: clamp(90px, 11.5vw, 134px);
+      height: clamp(90px, 11.5vw, 134px);
+      left: max(18px, 6.5vw);
+      bottom: 18%;
+      animation: chiiBob3 6.8s ease-in-out infinite;
+    }
+
+    @keyframes chiiBob1 {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-14px) rotate(3deg); }
+    }
+    @keyframes chiiBob2 {
+      0%, 100% { transform: translateY(0) rotate(3deg); }
+      50% { transform: translateY(-15px) rotate(-3deg); }
+    }
+    @keyframes chiiBob3 {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
+    }
+
+    /* ==========================================================================
+       4. CÁC LỚP CANVAS (TUYẾT + THREE.JS 3D + PHÁO GIẤY)
+       ========================================================================== */
+    canvas.fullscreen-canvas,
+    #threeContainer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #bgCanvas {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #threeContainer {
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #threeContainer:active { cursor: grabbing; }
+    #threeContainer.decorate-mode { cursor: crosshair; }
+    #threeContainer.visible { opacity: 1; }
+
+    #confettiCanvas {
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       5. LIQUID GLASS UTILITY
+       ========================================================================== */
+    .liquid-glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+    }
+
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(255, 255, 255, 0.16) 38%,
+        rgba(255, 255, 255, 0.0) 62%,
+        rgba(255, 255, 255, 0.25) 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .liquid-glass > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       6. GIAI ĐOẠN 1: MÀN HÌNH KHÓA MẬT KHẨU
+       ========================================================================== */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #lockScreen.unlocking {
+      opacity: 0;
+      transform: scale(1.12);
+      pointer-events: none;
+    }
+
+    #lockScreen.hidden { display: none; }
+
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 32px;
+      padding: 36px 28px 32px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.56);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .lock-card.error-glow {
+      border-color: rgba(244, 63, 94, 0.8);
+      box-shadow: 0 20px 50px rgba(244, 63, 94, 0.24), inset 0 1.5px 2px rgba(255, 255, 255, 0.9);
+    }
+
+    .lock-card.shake {
+      animation: shakeAnim 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translateX(-4px); }
+      20%, 80% { transform: translateX(7px); }
+      30%, 50%, 70% { transform: translateX(-9px); }
+      40%, 60% { transform: translateX(9px); }
+    }
+
+    .lock-badge {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 240, 246, 0.65));
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 24px rgba(244, 114, 182, 0.2), inset 0 2px 4px rgba(255, 255, 255, 1);
+      animation: gentlePulse 3s ease-in-out infinite;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.04); }
+    }
+
+    .lock-title {
+      font-family: var(--font-script);
+      font-size: 2.45rem;
+      font-weight: 700;
+      line-height: 1.15;
+      background: linear-gradient(120deg, #be123c, #d97706, #16a34a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .lock-subtitle {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .password-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .glass-input {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.7);
+      font-family: var(--font-sans);
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-align: center;
+      color: var(--text-primary);
+      outline: none;
+      box-shadow: inset 0 2px 6px rgba(148, 163, 184, 0.14);
+      transition: all 0.25s ease;
+    }
+
+    .glass-input::placeholder {
+      letter-spacing: 0.04em;
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: #94a3b8;
+    }
+
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(244, 114, 182, 0.75);
+      box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.85);
+    }
+
+    .glass-btn {
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.9), rgba(251, 146, 60, 0.88));
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(244, 63, 94, 0.28), inset 0 1.5px 2px rgba(255, 255, 255, 0.65);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .glass-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(244, 63, 94, 0.34);
+      filter: brightness(1.04);
+    }
+
+    .glass-btn:active { transform: scale(0.98); }
+
+    .error-msg {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #e11d48;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .error-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       7. GIAI ĐOẠN 2: GIAO DIỆN CHÍNH, TÊN NGƯỜI NHẬN & NÚT ĐIỀU KHIỂN
+       ========================================================================== */
+    #mainUI {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.9s ease 0.2s;
+    }
+
+    #mainUI.visible { opacity: 1; }
+
+    .top-controls {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+      z-index: 15;
+    }
+
+    .pill-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .pill-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .pill-btn:active { transform: scale(0.95); }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.9), rgba(16, 185, 129, 0.9));
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.28);
+    }
+
+    .music-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 13px;
+    }
+
+    .music-bars span {
+      width: 3px;
+      height: 5px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #e11d48, #f59e0b);
+      transition: height 0.2s ease;
+    }
+
+    .pill-btn.playing .music-bars span:nth-child(1) { animation: barWave 0.68s ease-in-out infinite alternate; }
+    .pill-btn.playing .music-bars span:nth-child(2) { animation: barWave 0.52s ease-in-out 0.14s infinite alternate; }
+    .pill-btn.playing .music-bars span:nth-child(3) { animation: barWave 0.78s ease-in-out 0.28s infinite alternate; }
+
+    @keyframes barWave {
+      0% { height: 4px; }
+      100% { height: 13px; }
+    }
+
+    /* Dải kính lỏng hiển thị tên "Yến Nhi" */
+    .recipient-banner {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 34px 12px;
+      border-radius: 999px;
+      text-align: center;
+      pointer-events: auto;
+      max-width: calc(100vw - 260px);
+    }
+
+    .recipient-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #15803d;
+      margin-bottom: 1px;
+    }
+
+    .recipient-name {
+      font-family: var(--font-script);
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.08;
+      background: linear-gradient(110deg, #be123c 10%, #d97706 50%, #e11d48 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.48))
+              drop-shadow(0 2px 10px rgba(244, 114, 182, 0.35));
+      white-space: nowrap;
+    }
+
+    .status-hint {
+      position: fixed;
+      top: max(104px, calc(env(safe-area-inset-top) + 90px));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all 0.35s ease;
+    }
+
+    .status-hint.decorate-active {
+      background: rgba(240, 253, 244, 0.85);
+      color: #15803d;
+      border-color: rgba(34, 197, 94, 0.65);
+    }
+
+    /* ==========================================================================
+       8. THANH CÔNG CỤ TỰ TRANG TRÍ CÂY THÔNG (LIQUID GLASS DECORATOR DOCK)
+       ========================================================================== */
+    .decorator-dock {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(130%);
+      width: min(94vw, 720px);
+      border-radius: 28px;
+      padding: 13px 16px 13px;
+      background: rgba(255, 255, 255, 0.62);
+      pointer-events: auto;
+      z-index: 16;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      opacity: 0;
+    }
+
+    .decorator-dock.open {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dock-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #15803d;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-action-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.68);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .mini-action-btn:hover {
+      background: rgba(255, 255, 255, 0.96);
+      transform: translateY(-1px);
+    }
+
+    .mini-action-btn.paused {
+      background: rgba(254, 243, 199, 0.9);
+      color: #b45309;
+      border-color: rgba(251, 191, 36, 0.75);
+    }
+
+    .mini-action-btn:active { transform: scale(0.95); }
+
+    .dock-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      scrollbar-width: none;
+    }
+
+    .dock-row::-webkit-scrollbar { display: none; }
+
+    .ornament-item {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.2s ease;
+      min-width: 76px;
+    }
+
+    .ornament-item:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-2px);
+    }
+
+    .ornament-item.selected {
+      background: rgba(240, 253, 244, 0.95);
+      border-color: #16a34a;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .item-icon {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .item-label {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       9. GIAI ĐOẠN 3: HỘP QUÀ (10 GIÂY HIỆN GIỮA MÀN HÌNH -> THU XUỐNG GÓC)
+       ========================================================================== */
+    .gift-center-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 22;
+      background: radial-gradient(circle at center, rgba(255, 248, 252, 0.68) 0%, rgba(255, 255, 255, 0.16) 55%, rgba(255, 255, 255, 0) 100%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .gift-center-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gift-container {
+      position: fixed;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      opacity: 0;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.4);
+      transition:
+        left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.65s ease;
+    }
+
+    .gift-container.state-center {
+      opacity: 1;
+      pointer-events: auto;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+
+    .gift-container.state-docked {
+      opacity: 1;
+      pointer-events: auto;
+      left: calc(100% - 58px);
+      top: calc(100% - 62px);
+      transform: translate(-50%, -50%) scale(0.86);
+    }
+
+    .gift-tooltip {
+      padding: 9px 16px;
+      border-radius: 18px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #9f1239;
+      white-space: nowrap;
+      animation: tooltipFloat 2.4s ease-in-out infinite;
+    }
+
+    .gift-container.state-docked .gift-tooltip {
+      font-size: 0.74rem;
+      padding: 6px 11px;
+    }
+
+    @keyframes tooltipFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .gift-box-btn {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      outline: none;
+      animation: giftBounce 2.2s ease-in-out infinite;
+    }
+
+    .gift-box-btn:hover { filter: brightness(1.06); }
+
+    @keyframes giftBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-10px) rotate(-3deg); }
+      65% { transform: translateY(-4px) rotate(3deg); }
+    }
+
+    .gift-body {
+      position: absolute;
+      bottom: 4px;
+      left: 9px;
+      width: 66px;
+      height: 50px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 228, 236, 0.68));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 16px 32px rgba(225, 29, 72, 0.26),
+        inset 0 2px 5px rgba(255, 255, 255, 0.96);
+      overflow: hidden;
+    }
+
+    .gift-body::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 13px;
+      height: 100%;
+      background: linear-gradient(180deg, #f43f5e, #e11d48);
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.45);
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 14px;
+      left: 5px;
+      width: 74px;
+      height: 19px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(254, 243, 199, 0.8));
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.22);
+      transform-origin: left bottom;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+    }
+
+    .gift-lid::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 13px;
+      height: 100%;
+      background: linear-gradient(180deg, #fbbf24, #f59e0b);
+    }
+
+    .gift-bow {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 15px;
+    }
+
+    .gift-bow::before,
+    .gift-bow::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 14px;
+      border-radius: 50% 50% 0 50%;
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .gift-bow::before { left: 0; transform: rotate(-18deg); }
+    .gift-bow::after { right: 0; border-radius: 50% 50% 50% 0; transform: rotate(18deg); }
+
+    .gift-box-btn.opened .gift-lid {
+      transform: translateY(-12px) rotate(-44deg);
+    }
+
+    /* ==========================================================================
+       10. THIỆP CHÚC GIÁNG SINH SỚM (LIQUID GLASS MODAL)
+       ========================================================================== */
+    #cardModal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #cardModal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .greeting-card {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 34px;
+      padding: 36px 30px 30px;
+      background: var(--glass-bg-strong);
+      text-align: center;
+      transform: scale(0.86) translateY(24px);
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #cardModal.open .greeting-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .card-close-x {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text-primary);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .card-close-x:hover {
+      background: rgba(255, 255, 255, 0.95);
+      transform: rotate(90deg);
+    }
+
+    .card-chii-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-chii-mini {
+      width: 44px;
+      height: 44px;
+      filter: drop-shadow(0 3px 6px rgba(244, 114, 182, 0.22));
+    }
+
+    .card-title {
+      font-family: var(--font-script);
+      font-size: clamp(2rem, 6vw, 2.75rem);
+      font-weight: 700;
+      background: linear-gradient(120deg, #be123c, #d97706, #16a34a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+      line-height: 1.2;
+    }
+
+    .card-divider {
+      width: 68px;
+      height: 3px;
+      margin: 0 auto 18px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #fb7185, #fbbf24, #22c55e);
+    }
+
+    .card-message {
+      font-size: 0.98rem;
+      line-height: 1.78;
+      color: #334155;
+      font-weight: 500;
+      margin-bottom: 22px;
+    }
+
+    .card-signature {
+      font-family: var(--font-script);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #be123c;
+      margin-bottom: 22px;
+    }
+
+    .card-action-btn {
+      padding: 13px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.92), rgba(14, 165, 233, 0.92));
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.28), inset 0 1.5px 2px rgba(255, 255, 255, 0.65);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(22, 163, 74, 0.36);
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVE MOBILE
+       ========================================================================== */
+    @media (max-width: 680px) {
+      .recipient-banner {
+        top: max(64px, calc(env(safe-area-inset-top) + 52px));
+        padding: 8px 24px 10px;
+        max-width: calc(100vw - 28px);
+      }
+
+      .status-hint {
+        top: max(142px, calc(env(safe-area-inset-top) + 128px));
+        font-size: 0.72rem;
+      }
+
+      .pill-btn span.btn-text-hide {
+        display: none;
+      }
+
+      .chii-pos-1 { top: 19%; left: 6px; opacity: 0.78; }
+      .chii-pos-2 { top: 21%; right: 6px; opacity: 0.78; }
+      .chii-pos-3 { bottom: 22%; left: 6px; opacity: 0.76; }
+
+      .gift-container.state-docked {
+        left: calc(100% - 48px);
+        top: calc(100% - 54px);
+        transform: translate(-50%, -50%) scale(0.76);
+      }
+
+      .greeting-card { padding: 28px 20px 24px; }
+      .card-message { font-size: 0.92rem; line-height: 1.68; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Khối cầu ánh sáng pastel chuyển động phía sau lớp kính -->
+  <div class="ambient-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Các nhân vật Chiikawa, Hachiware, Usagi trôi nhẹ trong bong bóng kính lỏng -->
+  <div class="chiikawa-backdrop" aria-hidden="true">
+    <!-- 1. Chiikawa đội mũ Noel -->
+    <div class="chii-float chii-pos-1">
+      <svg viewBox="0 0 120 120" fill="none">
+        <circle cx="34" cy="34" r="12" fill="#FFFFFF" stroke="#475569" stroke-width="3.2"/>
+        <circle cx="86" cy="34" r="12" fill="#FFFFFF" stroke="#475569" stroke-width="3.2"/>
+        <circle cx="34" cy="34" r="5" fill="#FBCFE8"/>
+        <circle cx="86" cy="34" r="5" fill="#FBCFE8"/>
+        <ellipse cx="60" cy="68" rx="38" ry="34" fill="#FFFFFF" stroke="#475569" stroke-width="3.2"/>
+        <!-- Mũ Noel -->
+        <path d="M40 36 C46 14, 72 12, 82 28 L76 37 Z" fill="#F43F5E" stroke="#475569" stroke-width="2.6" stroke-linejoin="round"/>
+        <ellipse cx="58" cy="36" rx="22" ry="6" fill="#FFFFFF" stroke="#475569" stroke-width="2.4"/>
+        <circle cx="84" cy="26" r="6" fill="#FFFFFF" stroke="#475569" stroke-width="2.4"/>
+        <circle cx="46" cy="64" r="4.2" fill="#1E293B"/>
+        <circle cx="44.6" cy="62.4" r="1.4" fill="#FFFFFF"/>
+        <circle cx="74" cy="64" r="4.2" fill="#1E293B"/>
+        <circle cx="72.6" cy="62.4" r="1.4" fill="#FFFFFF"/>
+        <ellipse cx="36" cy="72" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.88"/>
+        <ellipse cx="84" cy="72" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.88"/>
+        <path d="M54 71 Q57 75 60 71 Q63 75 66 71" stroke="#475569" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <!-- Ôm khối Rubik mini -->
+        <rect x="48" y="81" width="24" height="24" rx="4" fill="#1E293B"/>
+        <rect x="50" y="83" width="6" height="6" rx="1" fill="#EF4444"/>
+        <rect x="57" y="83" width="6" height="6" rx="1" fill="#FACC15"/>
+        <rect x="64" y="83" width="6" height="6" rx="1" fill="#3B82F6"/>
+        <rect x="50" y="90" width="6" height="6" rx="1" fill="#22C55E"/>
+        <rect x="57" y="90" width="6" height="6" rx="1" fill="#FFFFFF"/>
+        <rect x="64" y="90" width="6" height="6" rx="1" fill="#F97316"/>
+        <rect x="50" y="97" width="6" height="6" rx="1" fill="#3B82F6"/>
+        <rect x="57" y="97" width="6" height="6" rx="1" fill="#EF4444"/>
+        <rect x="64" y="97" width="6" height="6" rx="1" fill="#22C55E"/>
+      </svg>
+    </div>
+
+    <!-- 2. Hachiware với mái xanh chữ V & khăn choàng Noel -->
+    <div class="chii-float chii-pos-2">
+      <svg viewBox="0 0 120 120" fill="none">
+        <path d="M30 44 L24 20 L46 32 Z" fill="#60A5FA" stroke="#475569" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M90 44 L96 20 L74 32 Z" fill="#60A5FA" stroke="#475569" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse cx="60" cy="66" rx="37" ry="33" fill="#FFFFFF" stroke="#475569" stroke-width="3.2"/>
+        <path d="M25 56 C27 36, 46 31, 60 32 C74 31, 93 36, 95 56 C82 52, 70 48, 60 41 C50 48, 38 52, 25 56 Z" fill="#60A5FA" stroke="#475569" stroke-width="2.6" stroke-linejoin="round"/>
+        <circle cx="46" cy="64" r="4" fill="#1E293B"/>
+        <circle cx="44.8" cy="62.5" r="1.4" fill="#FFFFFF"/>
+        <circle cx="74" cy="64" r="4" fill="#1E293B"/>
+        <circle cx="72.8" cy="62.5" r="1.4" fill="#FFFFFF"/>
+        <ellipse cx="36" cy="72" rx="6" ry="3.8" fill="#FDA4AF" opacity="0.85"/>
+        <ellipse cx="84" cy="72" rx="6" ry="3.8" fill="#FDA4AF" opacity="0.85"/>
+        <path d="M54 71 Q57 75 60 71 Q63 75 66 71" stroke="#475569" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path d="M34 91 Q60 100 86 91 Q84 102 60 105 Q36 102 34 91 Z" fill="#FB7185" stroke="#475569" stroke-width="2.5"/>
+        <rect x="68" y="94" width="11" height="16" rx="4" fill="#F43F5E" stroke="#475569" stroke-width="2.4"/>
+      </svg>
+    </div>
+
+    <!-- 3. Usagi vàng kem tai thỏ dài & mũ Noel -->
+    <div class="chii-float chii-pos-3">
+      <svg viewBox="0 0 120 120" fill="none">
+        <ellipse cx="44" cy="28" rx="9" ry="22" transform="rotate(-8 44 28)" fill="#FEF08A" stroke="#475569" stroke-width="3"/>
+        <ellipse cx="44" cy="29" rx="4" ry="13" transform="rotate(-8 44 29)" fill="#FDE68A"/>
+        <ellipse cx="76" cy="28" rx="9" ry="22" transform="rotate(8 76 28)" fill="#FEF08A" stroke="#475569" stroke-width="3"/>
+        <ellipse cx="76" cy="29" rx="4" ry="13" transform="rotate(8 76 29)" fill="#FDE68A"/>
+        <ellipse cx="60" cy="72" rx="35" ry="31" fill="#FEF08A" stroke="#475569" stroke-width="3.2"/>
+        <circle cx="47" cy="68" r="4" fill="#1E293B"/>
+        <circle cx="45.8" cy="66.6" r="1.4" fill="#FFFFFF"/>
+        <circle cx="73" cy="68" r="4" fill="#1E293B"/>
+        <circle cx="71.8" cy="66.6" r="1.4" fill="#FFFFFF"/>
+        <ellipse cx="37" cy="75" rx="6" ry="3.8" fill="#FDA4AF" opacity="0.85"/>
+        <ellipse cx="83" cy="75" rx="6" ry="3.8" fill="#FDA4AF" opacity="0.85"/>
+        <path d="M52 75 Q60 83 68 75" stroke="#475569" stroke-width="2.6" stroke-linecap="round" fill="#FDA4AF"/>
+        <path d="M94 64 L97 71 L104 71 L98.5 75.5 L100.5 82 L94 78 L87.5 82 L89.5 75.5 L84 71 L91 71 Z" fill="#FBBF24" stroke="#B45309" stroke-width="1.8"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Canvas nền: Tuyết rơi & bokeh lấp lánh -->
+  <canvas id="bgCanvas" class="fullscreen-canvas"></canvas>
+
+  <!-- Container Three.js: Cây thông Rubik 3D tươi xanh -->
+  <div id="threeContainer"></div>
+
+  <!-- Canvas pháo giấy & ô màu Rubik bung khi mở quà -->
+  <canvas id="confettiCanvas" class="fullscreen-canvas"></canvas>
+
+  <!-- ======================================================================
+       GIAI ĐOẠN 1: MÀN HÌNH KHÓA MẬT KHẨU
+       ====================================================================== -->
+  <section id="lockScreen" aria-label="Màn hình khóa mật khẩu">
+    <div id="lockCard" class="liquid-glass lock-card">
+      <div class="lock-badge" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="url(#lockGrad)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <defs>
+            <linearGradient id="lockGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#e11d48" />
+              <stop offset="50%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#16a34a" />
+            </linearGradient>
+          </defs>
+          <rect x="4" y="11" width="16" height="10" rx="3" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          <circle cx="12" cy="16" r="1.4" fill="#e11d48" stroke="none" />
+        </svg>
+      </div>
+
+      <h1 class="lock-title">Món Quà Bí Mật</h1>
+      <p class="lock-subtitle">
+        Nhập mật mã Giáng Sinh để mở điều bất ngờ nhỏ dành riêng cho cậu nhé ✨
+      </p>
+
+      <form id="passwordForm" class="password-form" autocomplete="off">
+        <input
+          id="passwordInput"
+          class="glass-input"
+          type="password"
+          inputmode="numeric"
+          placeholder="Nhập mật mã..."
+          aria-label="Nhập mật mã"
+          required
+        />
+        <button type="submit" class="glass-btn">Mở Khóa ❄️</button>
+      </form>
+
+      <div id="errorMsg" class="error-msg" role="alert">
+        Ấy chà, mật mã chưa đúng rồi, thử lại nhé! ✨
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       GIAI ĐOẠN 2: GIAO DIỆN CHÍNH, TÊN NGƯỜI NHẬN & BẢNG TRANG TRÍ CÂY THÔNG
+       ====================================================================== -->
+  <div id="mainUI">
+    <div class="top-controls">
+      <button id="decorateToggleBtn" class="liquid-glass pill-btn" type="button" aria-label="Mở bảng tự trang trí cây thông">
+        <span>🧩</span>
+        <span class="btn-text-hide">Trang trí cây</span>
+      </button>
+
+      <button id="musicBtn" class="liquid-glass pill-btn" type="button" aria-label="Bật hoặc tắt nhạc nền Giáng Sinh">
+        <div class="music-bars" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <span id="musicLabel" class="btn-text-hide">Nhạc Giáng Sinh</span>
+      </button>
+    </div>
+
+    <header class="liquid-glass recipient-banner">
+      <div class="recipient-eyebrow">Merry Early Christmas</div>
+      <h2 id="recipientNameDisplay" class="recipient-name">Yến Nhi</h2>
+    </header>
+
+    <div id="statusHint" class="liquid-glass status-hint">
+      ✨ Kéo để xoay 360° • Cuộn để phóng to cây thông Rubik 3D
+    </div>
+
+    <!-- Thanh công cụ Tự trang trí cây thông (10 phụ kiện) -->
+    <aside id="decoratorDock" class="liquid-glass decorator-dock" aria-label="Bảng tự trang trí cây thông">
+      <div class="dock-header">
+        <div class="dock-title">🎄 Chọn phụ kiện rồi chạm lên cây để treo</div>
+        <div class="dock-actions">
+          <button id="btnToggleRotate" class="mini-action-btn" type="button">⏸️ Dừng xoay</button>
+          <button id="btnUndoDecor" class="mini-action-btn" type="button">↩️ Hoàn tác</button>
+          <button id="btnClearDecor" class="mini-action-btn" type="button">🗑️ Xóa đồ treo</button>
+        </div>
+      </div>
+
+      <div id="ornamentRow" class="dock-row">
+        <button class="ornament-item selected" data-type="rubik-classic" type="button">
+          <span class="item-icon">🧊</span><span class="item-label">Rubik Cổ điển</span>
+        </button>
+        <button class="ornament-item" data-type="rubik-pastel" type="button">
+          <span class="item-icon">🍬</span><span class="item-label">Rubik Pastel</span>
+        </button>
+        <button class="ornament-item" data-type="rubik-gold" type="button">
+          <span class="item-icon">🟨</span><span class="item-label">Rubik Vàng Kim</span>
+        </button>
+        <button class="ornament-item" data-type="ruby" type="button">
+          <span class="item-icon">🔴</span><span class="item-label">Châu Ruby</span>
+        </button>
+        <button class="ornament-item" data-type="star" type="button">
+          <span class="item-icon">⭐</span><span class="item-label">Ngôi Sao</span>
+        </button>
+        <button class="ornament-item" data-type="bell" type="button">
+          <span class="item-icon">🔔</span><span class="item-label">Chuông Noel</span>
+        </button>
+        <button class="ornament-item" data-type="heart" type="button">
+          <span class="item-icon">🩷</span><span class="item-label">Trái Tim</span>
+        </button>
+        <button class="ornament-item" data-type="chiikawa" type="button">
+          <span class="item-icon">🐻‍❄️</span><span class="item-label">Chiikawa</span>
+        </button>
+        <button class="ornament-item" data-type="hachiware" type="button">
+          <span class="item-icon">🐱</span><span class="item-label">Hachiware</span>
+        </button>
+        <button class="ornament-item" data-type="usagi" type="button">
+          <span class="item-icon">🐰</span><span class="item-label">Usagi</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ======================================================================
+       GIAI ĐOẠN 3: HỘP QUÀ (10 GIÂY HIỆN GIỮA MÀN HÌNH -> THU XUỐNG GÓC)
+       ====================================================================== -->
+  <div id="giftCenterBackdrop" class="gift-center-backdrop"></div>
+
+  <div id="giftContainer" class="gift-container">
+    <div id="giftTooltip" class="liquid-glass gift-tooltip">Bạn có một món quà... Chạm để mở! 🎁</div>
+    <button id="giftBtn" class="gift-box-btn" type="button" aria-label="Mở hộp quà Giáng Sinh">
+      <div class="gift-lid">
+        <div class="gift-bow"></div>
+      </div>
+      <div class="gift-body"></div>
+    </button>
+  </div>
+
+  <!-- Thiệp chúc Giáng Sinh sớm dạng Liquid Glass -->
+  <div id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardTitleDisplay">
+    <article class="liquid-glass greeting-card">
+      <button id="closeCardX" class="card-close-x" type="button" aria-label="Đóng thiệp">&times;</button>
+
+      <div class="card-chii-row" aria-hidden="true">
+        <svg class="card-chii-mini" viewBox="0 0 120 120" fill="none">
+          <circle cx="34" cy="34" r="12" fill="#FFFFFF" stroke="#475569" stroke-width="3.5"/>
+          <circle cx="86" cy="34" r="12" fill="#FFFFFF" stroke="#475569" stroke-width="3.5"/>
+          <ellipse cx="60" cy="68" rx="38" ry="34" fill="#FFFFFF" stroke="#475569" stroke-width="3.5"/>
+          <circle cx="46" cy="64" r="4.5" fill="#1E293B"/>
+          <circle cx="74" cy="64" r="4.5" fill="#1E293B"/>
+          <ellipse cx="36" cy="72" rx="7" ry="4" fill="#FDA4AF"/>
+          <ellipse cx="84" cy="72" rx="7" ry="4" fill="#FDA4AF"/>
+          <path d="M54 71 Q57 75 60 71 Q63 75 66 71" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span style="font-size: 1.5rem;">🎄🧩✨</span>
+        <svg class="card-chii-mini" viewBox="0 0 120 120" fill="none">
+          <path d="M30 44 L24 20 L46 32 Z" fill="#60A5FA" stroke="#475569" stroke-width="3.5"/>
+          <path d="M90 44 L96 20 L74 32 Z" fill="#60A5FA" stroke="#475569" stroke-width="3.5"/>
+          <ellipse cx="60" cy="66" rx="37" ry="33" fill="#FFFFFF" stroke="#475569" stroke-width="3.5"/>
+          <path d="M25 56 C27 36, 46 31, 60 32 C74 31, 93 36, 95 56 C82 52, 70 48, 60 41 C50 48, 38 52, 25 56 Z" fill="#60A5FA" stroke="#475569" stroke-width="3"/>
+          <circle cx="46" cy="64" r="4.2" fill="#1E293B"/>
+          <circle cx="74" cy="64" r="4.2" fill="#1E293B"/>
+          <ellipse cx="36" cy="72" rx="6.5" ry="4" fill="#FDA4AF"/>
+          <ellipse cx="84" cy="72" rx="6.5" ry="4" fill="#FDA4AF"/>
+          <path d="M54 71 Q57 75 60 71 Q63 75 66 71" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h3 id="cardTitleDisplay" class="card-title">Merry Early Christmas ✨</h3>
+      <div class="card-divider"></div>
+      <p id="cardMessageDisplay" class="card-message"></p>
+      <div id="cardSignatureDisplay" class="card-signature">Thương gửi Yến Nhi ❄️</div>
+      <button id="closeCardBtn" class="card-action-btn" type="button">Đóng thiệp & Ngắm cây thông ✨</button>
+    </article>
+  </div>
+
+  <script>
+    /* ========================================================================
+       CONFIG — CẤU HÌNH DỄ CHỈNH SỬA (THAY ĐỔI TẠI ĐÂY)
+       ======================================================================== */
+    const CONFIG = {
+      PASSWORD: "124578",                // Mật khẩu mở khóa màn hình
+      RECIPIENT_NAME: "Yến Nhi",         // Tên người nhận hiển thị trên giao diện
+      GIFT_APPEAR_DELAY_MS: 10000,       // Thời gian chờ hiện hộp quà (10000ms = 10 giây)
+      GREETING_TITLE: "Merry Early Christmas ✨",
+      GREETING_MESSAGE:
+        "Gửi Yến Nhi, Giáng Sinh tuy chưa đến nhưng mình muốn là người đầu tiên gửi đến cậu một mùa lễ thật ấm áp, rực rỡ và luôn tràn ngập niềm vui. Chúc cậu những ngày cuối năm thật bình yên, xinh đẹp, lúc nào cũng rủng rỉnh thật nhiều tiền để tha hồ sắm thật nhiều khối Rubik xịn mà cậu thích, và mọi điều ước đều thành hiện thực nhé! Merry Early Christmas!"
+    };
+    /* ======================================================================== */
+
+    document.getElementById("recipientNameDisplay").textContent = CONFIG.RECIPIENT_NAME;
+    document.getElementById("cardTitleDisplay").textContent = CONFIG.GREETING_TITLE;
+    document.getElementById("cardMessageDisplay").textContent = CONFIG.GREETING_MESSAGE;
+    document.getElementById("cardSignatureDisplay").textContent = `Thương gửi ${CONFIG.RECIPIENT_NAME} ❄️`;
+
+    const getDPR = () => Math.min(window.devicePixelRatio || 1, 2);
+
+    /* ========================================================================
+       1. CANVAS NỀN: TUYẾT RƠI MỀM MẠI & BOKEH LẤP LÁNH
+       ======================================================================== */
+    const bgCanvas = document.getElementById("bgCanvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    let bgW = 0, bgH = 0;
+    const snowflakes = [];
+    const bokehs = [];
+
+    function initBgCanvas() {
+      const dpr = getDPR();
+      bgW = window.innerWidth;
+      bgH = window.innerHeight;
+      bgCanvas.width = bgW * dpr;
+      bgCanvas.height = bgH * dpr;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      snowflakes.length = 0;
+      const snowCount = Math.min(85, Math.floor((bgW * bgH) / 15000));
+      for (let i = 0; i < snowCount; i++) {
+        snowflakes.push({
+          x: Math.random() * bgW,
+          y: Math.random() * bgH,
+          r: Math.random() * 2.6 + 1.0,
+          vy: Math.random() * 0.72 + 0.28,
+          vx: (Math.random() - 0.5) * 0.3,
+          phase: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.55 + 0.35
+        });
+      }
+
+      bokehs.length = 0;
+      const bokehColors = [
+        "rgba(255, 255, 255, 0.58)",
+        "rgba(253, 224, 155, 0.44)",
+        "rgba(251, 182, 206, 0.38)",
+        "rgba(125, 211, 252, 0.4)"
+      ];
+      for (let i = 0; i < 18; i++) {
+        bokehs.push({
+          x: Math.random() * bgW,
+          y: Math.random() * bgH,
+          r: Math.random() * 22 + 10,
+          vy: -(Math.random() * 0.2 + 0.08),
+          vx: (Math.random() - 0.5) * 0.16,
+          phase: Math.random() * Math.PI * 2,
+          color: bokehColors[i % bokehColors.length]
+        });
+      }
+    }
+
+    function renderBg(time) {
+      bgCtx.clearRect(0, 0, bgW, bgH);
+      for (let i = 0; i < bokehs.length; i++) {
+        const b = bokehs[i];
+        b.y += b.vy;
+        b.x += b.vx + Math.sin(time * 0.0008 + b.phase) * 0.14;
+        if (b.y < -b.r * 2) { b.y = bgH + b.r * 2; b.x = Math.random() * bgW; }
+        if (b.x < -b.r * 2) b.x = bgW + b.r * 2;
+        if (b.x > bgW + b.r * 2) b.x = -b.r * 2;
+
+        const pulse = 0.72 + 0.28 * Math.sin(time * 0.0018 + b.phase);
+        const grad = bgCtx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+        grad.addColorStop(0, b.color);
+        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        bgCtx.globalAlpha = pulse;
+        bgCtx.fillStyle = grad;
+        bgCtx.beginPath();
+        bgCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+
+      bgCtx.globalAlpha = 1;
+      for (let i = 0; i < snowflakes.length; i++) {
+        const s = snowflakes[i];
+        s.y += s.vy;
+        s.x += s.vx + Math.sin(time * 0.0012 + s.phase) * 0.3;
+        if (s.y > bgH + 6) { s.y = -6; s.x = Math.random() * bgW; }
+        if (s.x < -6) s.x = bgW + 6;
+        if (s.x > bgW + 6) s.x = -6;
+
+        bgCtx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+    }
+
+    /* ========================================================================
+       2. CÂY THÔNG NOEL 3D KẾT TỪ KHỐI RUBIK TƯƠI XANH (THREE.JS)
+       ======================================================================== */
+    const threeContainer = document.getElementById("threeContainer");
+    let scene, camera, renderer, treeGroup, topperGroup, topperTopLayer, vortexPoints;
+    let raycastTargets = [];
+    let fairyLights = [];
+    let userOrnaments = [];
+    let miniBursts = [];
+    let threeReady = false;
+    let treeActive = false;
+
+    // Trạng thái tương tác xoay 3D & trang trí
+    let isDecorateMode = false;
+    let autoRotateEnabled = true;
+    let selectedOrnamentType = "rubik-classic";
+    let rotVelY = 0.005;
+    let targetRotX = 0.06;
+    let isPointerDown = false;
+    let pointerStartX = 0, pointerStartY = 0;
+    let lastPointerX = 0, lastPointerY = 0;
+    let dragDistance = 0;
+    let targetZoom = 11.4;
+    let pinchStartDist = 0;
+
+    // Vẽ CanvasTexture mặt Rubik 3x3 sắc nét, bóng bẩy
+    function createRubikFaceTexture(tileColors, borderColor = "#111827") {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = borderColor;
+      ctx.fillRect(0, 0, 256, 256);
+
+      const pad = 10;
+      const gap = 8;
+      const cell = (256 - pad * 2 - gap * 2) / 3;
+
+      for (let r = 0; r < 3; r++) {
+        for (let col = 0; col < 3; col++) {
+          const x = pad + col * (cell + gap);
+          const y = pad + r * (cell + gap);
+          const color = tileColors[(r * 3 + col) % tileColors.length];
+
+          // Ô vuông bo góc
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.roundRect(x, y, cell, cell, 10);
+          ctx.fill();
+
+          // Điểm nhấn bóng specular trên từng ô Rubik
+          const gloss = ctx.createLinearGradient(x, y, x, y + cell);
+          gloss.addColorStop(0, "rgba(255, 255, 255, 0.42)");
+          gloss.addColorStop(0.45, "rgba(255, 255, 255, 0.06)");
+          gloss.addColorStop(1, "rgba(0, 0, 0, 0.08)");
+          ctx.fillStyle = gloss;
+          ctx.beginPath();
+          ctx.roundRect(x, y, cell, cell, 10);
+          ctx.fill();
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createGlowTexture(inner = "rgba(255,255,255,1)", mid = "rgba(255,255,255,0.45)") {
+      const c = document.createElement("canvas");
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, inner);
+      g.addColorStop(0.4, mid);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Tạo khối Rubik 3x3 đa sắc hoàn chỉnh (6 mặt khác nhau)
+    const rubikMatCache = {};
+    function getRubikMaterials(style) {
+      if (rubikMatCache[style]) return rubikMatCache[style];
+
+      let faces, border = "#111827", metal = 0.15, rough = 0.18;
+      if (style === "classic") {
+        faces = [
+          ["#ef4444", "#ef4444", "#facc15", "#ef4444", "#ef4444", "#ef4444", "#3b82f6", "#ef4444", "#ef4444"], // Đỏ
+          ["#f97316", "#f97316", "#f97316", "#22c55e", "#f97316", "#f97316", "#f97316", "#f97316", "#ffffff"], // Cam
+          ["#facc15", "#facc15", "#facc15", "#facc15", "#facc15", "#ef4444", "#facc15", "#facc15", "#facc15"], // Vàng
+          ["#ffffff", "#ffffff", "#3b82f6", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#22c55e", "#ffffff"], // Trắng
+          ["#22c55e", "#22c55e", "#22c55e", "#22c55e", "#22c55e", "#facc15", "#22c55e", "#22c55e", "#22c55e"], // Xanh lá
+          ["#3b82f6", "#3b82f6", "#3b82f6", "#f97316", "#3b82f6", "#3b82f6", "#3b82f6", "#3b82f6", "#3b82f6"]  // Xanh dương
+        ];
+      } else if (style === "pastel") {
+        border = "#ffffff";
+        faces = [
+          ["#fda4af"], ["#93c5fd"], ["#fde047"], ["#ffffff"], ["#86efac"], ["#d8b4fe"]
+        ];
+      } else {
+        // Gold Mirror Rubik
+        border = "#78350f";
+        metal = 0.85;
+        rough = 0.14;
+        faces = [
+          ["#fde047", "#fbbf24", "#fef08a"],
+          ["#fbbf24", "#f59e0b", "#fde047"],
+          ["#fef08a", "#fde047", "#fbbf24"],
+          ["#f59e0b", "#fbbf24", "#fde047"],
+          ["#fde047", "#fef08a", "#fbbf24"],
+          ["#fbbf24", "#fde047", "#f59e0b"]
+        ];
+      }
+
+      const mats = faces.map((palette) => new THREE.MeshStandardMaterial({
+        map: createRubikFaceTexture(palette, border),
+        roughness: rough,
+        metalness: metal
+      }));
+      rubikMatCache[style] = mats;
+      return mats;
+    }
+
+    function createRubikCubeMesh(size, style = "classic") {
+      const geo = new THREE.BoxGeometry(size, size, size);
+      return new THREE.Mesh(geo, getRubikMaterials(style));
+    }
+
+    // Tạo khối Rubik khổng lồ trên đỉnh có tầng trên tự xoay như đang giải thật
+    function createAnimatedTopperRubik() {
+      const group = new THREE.Group();
+      const s = 0.86;
+      const mats = getRubikMaterials("classic");
+
+      // 2 tầng dưới cố định
+      const bottomPart = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.66, s), mats);
+      bottomPart.position.y = -s * 0.17;
+      group.add(bottomPart);
+
+      // Tầng trên cùng tự xoay 90° định kỳ
+      topperTopLayer = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.33, s), mats);
+      topperTopLayer.position.y = s * 0.335;
+      group.add(topperTopLayer);
+
+      // Hào quang phát sáng ấm áp sau khối Rubik đỉnh
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createGlowTexture("rgba(255,255,255,0.95)", "rgba(251,191,36,0.5)"),
+        transparent: true,
+        opacity: 0.88,
+        depthWrite: false
+      }));
+      halo.scale.set(2.3, 2.3, 1);
+      group.add(halo);
+
+      // Đặt nghiêng duyên dáng giống hình tham chiếu
+      group.rotation.z = -0.26;
+      group.rotation.x = 0.16;
+      return group;
+    }
+
+    // Tạo texture Charm Chiikawa / Hachiware / Usagi để treo lên cây
+    const charmTextures = {};
+    function createChiikawaCharmTexture(character) {
+      if (charmTextures[character]) return charmTextures[character];
+      const c = document.createElement("canvas");
+      c.width = 160; c.height = 160;
+      const ctx = c.getContext("2d");
+
+      const bg = ctx.createRadialGradient(80, 80, 10, 80, 80, 74);
+      bg.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+      bg.addColorStop(0.85, "rgba(255, 241, 242, 0.94)");
+      bg.addColorStop(1, "rgba(251, 191, 36, 0.95)");
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(80, 80, 72, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = "#fbbf24"; ctx.stroke();
+
+      ctx.lineWidth = 4.5; ctx.strokeStyle = "#475569";
+      if (character === "chiikawa") {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(46, 48, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(114, 48, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(80, 88, 46, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (character === "hachiware") {
+        ctx.fillStyle = "#60a5fa";
+        ctx.beginPath(); ctx.moveTo(40, 62); ctx.lineTo(34, 30); ctx.lineTo(62, 46); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(120, 62); ctx.lineTo(126, 30); ctx.lineTo(98, 46); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.ellipse(80, 88, 45, 39, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#60a5fa";
+        ctx.beginPath();
+        ctx.moveTo(38, 75); ctx.quadraticCurveTo(56, 48, 80, 50);
+        ctx.quadraticCurveTo(104, 48, 122, 75); ctx.lineTo(80, 60); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.ellipse(60, 40, 11, 26, -0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(100, 40, 11, 26, 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(80, 92, 43, 37, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath(); ctx.arc(63, 86, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(97, 86, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(61, 84, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(95, 84, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(253, 164, 175, 0.88)";
+      ctx.beginPath(); ctx.ellipse(50, 96, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(110, 96, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(72, 95); ctx.quadraticCurveTo(76, 100, 80, 95); ctx.quadraticCurveTo(84, 100, 88, 95); ctx.stroke();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      charmTextures[character] = tex;
+      return tex;
+    }
+
+    function initThreeTree() {
+      try {
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 1.15, targetZoom);
+        camera.lookAt(0, 0.25, 0);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer.setPixelRatio(getDPR());
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+        threeContainer.appendChild(renderer.domElement);
+
+        // Ánh sáng studio tươi sáng, rạng rỡ tràn đầy sức sống
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0xbae6fd, 0.95);
+        scene.add(hemiLight);
+
+        const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+        sunLight.position.set(6, 11, 8);
+        scene.add(sunLight);
+
+        const fillLight = new THREE.DirectionalLight(0xfbcfe8, 0.55);
+        fillLight.position.set(-7, 5, -5);
+        scene.add(fillLight);
+
+        const warmPoint = new THREE.PointLight(0xfef3c7, 0.8, 16);
+        warmPoint.position.set(0, 4.2, 2.5);
+        scene.add(warmPoint);
+
+        treeGroup = new THREE.Group();
+        treeGroup.position.y = -0.35;
+        scene.add(treeGroup);
+
+        // ====================================================================
+        // XÂY DỰNG CÂY THÔNG 6 TẦNG BẦU BĨNH TỪ HÀNG TRĂM KHỐI RUBIK 3x3
+        // (Thân gỗ nâu -> Tầng 1 Xanh -> Tầng 2 Tuyết -> Tầng 3 Xanh ->
+        //  Tầng 4 Tuyết -> Tầng 5 Xanh -> Chóp Tuyết trắng trên cùng)
+        // ====================================================================
+        const step = 0.34;
+        const cubeSize = 0.328;
+        const boxGeo = new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize);
+
+        // Texture khối Rubik lá xanh tươi tràn đầy sức sống
+        const greenRubikTex = createRubikFaceTexture(
+          ["#16a34a", "#22c55e", "#10b981", "#22c55e", "#16a34a", "#34d399", "#15803d", "#22c55e", "#16a34a"],
+          "#064e3b"
+        );
+        const greenMat = new THREE.MeshStandardMaterial({
+          map: greenRubikTex,
+          roughness: 0.24,
+          metalness: 0.08
+        });
+
+        // Texture khối Rubik tuyết trắng xốp mịn ánh xanh băng pastel
+        const snowRubikTex = createRubikFaceTexture(
+          ["#ffffff", "#f0f9ff", "#ffffff", "#e0f2fe", "#ffffff", "#f8fafc", "#ffffff", "#e0f2fe", "#ffffff"],
+          "#bae6fd"
+        );
+        const snowMat = new THREE.MeshStandardMaterial({
+          map: snowRubikTex,
+          roughness: 0.22,
+          metalness: 0.05
+        });
+
+        // Texture khối Rubik thân gỗ nâu ấm áp
+        const trunkRubikTex = createRubikFaceTexture(
+          ["#92400e", "#a16207", "#78350f", "#b45309", "#92400e", "#78350f", "#a16207", "#92400e", "#78350f"],
+          "#451a03"
+        );
+        const trunkMat = new THREE.MeshStandardMaterial({
+          map: trunkRubikTex,
+          roughness: 0.45,
+          metalness: 0.05
+        });
+
+        const greenPositions = [];
+        const snowPositions = [];
+        const trunkPositions = [];
+
+        // Định nghĩa 6 tầng xen kẽ Xanh - Tuyết giống dáng cây thông bầu bĩnh trong ảnh tham chiếu
+        const tiers = [
+          { type: "green", yMin: -2.05, yMax: -1.05, rBottom: 2.38, rTop: 1.72, lobes: 7 },
+          { type: "snow",  yMin: -1.05, yMax: -0.20, rBottom: 2.02, rTop: 1.38, lobes: 7 },
+          { type: "green", yMin: -0.20, yMax:  0.65, rBottom: 1.72, rTop: 1.08, lobes: 6 },
+          { type: "snow",  yMin:  0.65, yMax:  1.42, rBottom: 1.38, rTop: 0.80, lobes: 6 },
+          { type: "green", yMin:  1.42, yMax:  2.15, rBottom: 1.08, rTop: 0.52, lobes: 5 },
+          { type: "snow",  yMin:  2.15, yMax:  2.95, rBottom: 0.82, rTop: 0.08, lobes: 5 }
+        ];
+
+        tiers.forEach((tier) => {
+          for (let y = tier.yMin; y <= tier.yMax; y += step) {
+            const t = (y - tier.yMin) / (tier.yMax - tier.yMin); // 0 đáy tầng -> 1 đỉnh tầng
+            // Đường cong bầu bĩnh (puffy bulge)
+            const puff = Math.sin(t * Math.PI) * 0.14;
+            const baseR = tier.rBottom * (1 - t) + tier.rTop * t + puff;
+            const maxGrid = Math.ceil((baseR + 0.35) / step);
+
+            for (let gx = -maxGrid; gx <= maxGrid; gx++) {
+              for (let gz = -maxGrid; gz <= maxGrid; gz++) {
+                const x = gx * step;
+                const z = gz * step;
+                const dist = Math.hypot(x, z);
+                const angle = Math.atan2(z, x);
+                // Tạo viền uốn lượn (scalloped lobes) mềm mại ở mép tán cây
+                const scallop = 1 + 0.11 * Math.sin(angle * tier.lobes) * (1 - t * 0.45);
+                const maxR = baseR * scallop;
+
+                // Chỉ đặt khối ở lớp vỏ dày (tiết kiệm GPU nhưng vẫn đặc kín 100%)
+                const innerHole = Math.max(0, maxR - step * 1.9);
+                const isCap = (y + step > tier.yMax) || (y - step < tier.yMin);
+                if (dist <= maxR && (dist >= innerHole || isCap)) {
+                  if (tier.type === "green") greenPositions.push([x, y, z]);
+                  else snowPositions.push([x, y, z]);
+                }
+              }
+            }
+          }
+        });
+
+        // Thân cây gỗ nâu ghép từ khối Rubik
+        for (let y = -2.85; y <= -2.1; y += step) {
+          for (let gx = -1; gx <= 1; gx++) {
+            for (let gz = -1; gz <= 1; gz++) {
+              const x = gx * step;
+              const z = gz * step;
+              if (Math.hypot(x, z) <= 0.56) {
+                trunkPositions.push([x, y, z]);
+              }
+            }
+          }
+        }
+
+        const dummy = new THREE.Object3D();
+        function buildInstancedLayer(posList, mat) {
+          const mesh = new THREE.InstancedMesh(boxGeo, mat, posList.length);
+          posList.forEach((p, idx) => {
+            dummy.position.set(p[0], p[1], p[2]);
+            dummy.rotation.set(0, 0, 0);
+            dummy.updateMatrix();
+            mesh.setMatrixAt(idx, dummy.matrix);
+          });
+          mesh.instanceMatrix.needsUpdate = true;
+          treeGroup.add(mesh);
+          return mesh;
+        }
+
+        const greenMesh = buildInstancedLayer(greenPositions, greenMat);
+        const snowMesh = buildInstancedLayer(snowPositions, snowMat);
+        buildInstancedLayer(trunkPositions, trunkMat);
+
+        // Cho phép Raycaster gắn phụ kiện trực tiếp lên các khối Rubik Xanh & Tuyết
+        raycastTargets = [greenMesh, snowMesh];
+
+        // Mặt tuyết tròn mềm & bóng đổ dưới chân cây
+        const snowBase = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.85, 3.1, 0.24, 48),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.05 })
+        );
+        snowBase.position.y = -3.12;
+        treeGroup.add(snowBase);
+
+        const shadowDisc = new THREE.Mesh(
+          new THREE.CircleGeometry(2.35, 40),
+          new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.22 })
+        );
+        shadowDisc.rotation.x = -Math.PI / 2;
+        shadowDisc.position.y = -2.99;
+        treeGroup.add(shadowDisc);
+
+        // ====================================================================
+        // TRANG TRÍ SẴN: 12 KHỐI RUBIK 3x3 ĐA SẮC CỔ ĐIỂN + QUẢ CHÂU + ĐÈN ẤM
+        // ====================================================================
+        const builtInRubiks = [
+          { y: -1.55, r: 2.38, a: 0.45 },
+          { y: -1.50, r: 2.38, a: 2.05 },
+          { y: -1.55, r: 2.38, a: 3.65 },
+          { y: -1.48, r: 2.35, a: 5.20 },
+          { y: -0.58, r: 1.92, a: 1.15 },
+          { y: -0.55, r: 1.92, a: 2.85 },
+          { y: -0.60, r: 1.92, a: 4.55 },
+          { y:  0.22, r: 1.62, a: 0.20 },
+          { y:  0.26, r: 1.60, a: 2.25 },
+          { y:  0.22, r: 1.62, a: 4.15 },
+          { y:  1.05, r: 1.28, a: 1.35 },
+          { y:  1.75, r: 0.96, a: 3.45 }
+        ];
+
+        builtInRubiks.forEach((spec) => {
+          const cube = createRubikCubeMesh(0.46, "classic");
+          cube.position.set(Math.cos(spec.a) * spec.r, spec.y, Math.sin(spec.a) * spec.r);
+          cube.rotation.set(
+            (Math.random() - 0.5) * 0.6,
+            spec.a + 0.5,
+            (Math.random() - 0.5) * 0.6
+          );
+          treeGroup.add(cube);
+        });
+
+        // Quả châu bóng loáng xen kẽ
+        const baubleGeo = new THREE.SphereGeometry(0.14, 18, 18);
+        const baubleColors = [0xef4444, 0xfacc15, 0xf472b6, 0x38bdf8];
+        for (let i = 0; i < 24; i++) {
+          const t = (i + 0.5) / 24;
+          const y = -1.8 + t * 4.1;
+          const r = (2.3 - t * 1.65) + 0.12;
+          const a = i * 2.399;
+          const col = baubleColors[i % baubleColors.length];
+          const b = new THREE.Mesh(
+            baubleGeo,
+            new THREE.MeshStandardMaterial({ color: col, metalness: 0.72, roughness: 0.16, emissive: col, emissiveIntensity: 0.18 })
+          );
+          b.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+          treeGroup.add(b);
+        }
+
+        // Dây đèn vàng ấm li ti nhấp nháy
+        const glowTex = createGlowTexture("rgba(255,255,255,1)", "rgba(253,224,71,0.75)");
+        for (let i = 0; i < 42; i++) {
+          const t = i / 42;
+          const y = -1.9 + t * 4.4;
+          const r = 2.42 * (1 - t * 0.72);
+          const a = t * Math.PI * 10;
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: glowTex,
+            color: 0xfef08a,
+            transparent: true,
+            opacity: 0.9,
+            depthWrite: false
+          }));
+          sp.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+          sp.scale.set(0.28, 0.28, 1);
+          sp.userData = { phase: Math.random() * Math.PI * 2, speed: 2.2 + Math.random() * 2.2 };
+          fairyLights.push(sp);
+          treeGroup.add(sp);
+        }
+
+        // ====================================================================
+        // ĐỈNH CÂY: KHỐI RUBIK 3x3 KHỔNG LỒ ĐẶT NGHIÊNG & TỰ XOAY MẶT TRÊN
+        // ====================================================================
+        topperGroup = createAnimatedTopperRubik();
+        topperGroup.position.set(0, 3.48, 0);
+        treeGroup.add(topperGroup);
+
+        // Vòng hạt ánh sáng bay nhẹ quanh cây thông
+        const vCount = 160;
+        const vPos = new Float32Array(vCount * 3);
+        for (let i = 0; i < vCount; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const r = 2.5 + Math.random() * 2.0;
+          vPos[i * 3] = Math.cos(a) * r;
+          vPos[i * 3 + 1] = -2.6 + Math.random() * 6.8;
+          vPos[i * 3 + 2] = Math.sin(a) * r;
+        }
+        const vGeo = new THREE.BufferGeometry();
+        vGeo.setAttribute("position", new THREE.BufferAttribute(vPos, 3));
+        vortexPoints = new THREE.Points(vGeo, new THREE.PointsMaterial({
+          size: 0.18,
+          map: createGlowTexture("rgba(255,255,255,1)", "rgba(255,255,255,0.4)"),
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false
+        }));
+        treeGroup.add(vortexPoints);
+
+        threeReady = true;
+      } catch (err) {
+        console.warn("WebGL không khả dụng:", err);
+      }
+    }
+
+    /* ========================================================================
+       3. TÍNH NĂNG TỰ TRANG TRÍ CÂY THÔNG (10 PHỤ KIỆN + RAYCASTER)
+       ======================================================================== */
+    function createOrnament3D(type) {
+      const group = new THREE.Group();
+
+      if (type === "rubik-classic") {
+        const c = createRubikCubeMesh(0.42, "classic");
+        c.rotation.set(0.3, 0.5, 0.2);
+        group.add(c);
+      } else if (type === "rubik-pastel") {
+        const c = createRubikCubeMesh(0.42, "pastel");
+        c.rotation.set(-0.25, 0.4, 0.3);
+        group.add(c);
+      } else if (type === "rubik-gold") {
+        const c = createRubikCubeMesh(0.42, "gold");
+        c.rotation.set(0.2, -0.4, 0.25);
+        group.add(c);
+      } else if (type === "ruby") {
+        const ball = new THREE.Mesh(
+          new THREE.SphereGeometry(0.2, 20, 20),
+          new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.8, roughness: 0.15, emissive: 0xe11d48, emissiveIntensity: 0.22 })
+        );
+        const cap = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.05, 0.06, 0.08, 12),
+          new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.9, roughness: 0.2 })
+        );
+        cap.position.y = 0.21;
+        group.add(ball, cap);
+      } else if (type === "star") {
+        const s = new THREE.Shape();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 0.26 : 0.11;
+          const a = (i * Math.PI) / 5 + Math.PI / 2;
+          if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        s.closePath();
+        const geo = new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02 });
+        geo.center();
+        group.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.85, roughness: 0.15, emissive: 0xf59e0b, emissiveIntensity: 0.35 })));
+      } else if (type === "bell") {
+        const bell = new THREE.Mesh(
+          new THREE.ConeGeometry(0.18, 0.28, 18),
+          new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.88, roughness: 0.16, emissive: 0xd97706, emissiveIntensity: 0.2 })
+        );
+        const clapper = new THREE.Mesh(
+          new THREE.SphereGeometry(0.06, 12, 12),
+          new THREE.MeshStandardMaterial({ color: 0xfef3c7, metalness: 0.9, roughness: 0.2 })
+        );
+        clapper.position.y = -0.14;
+        group.add(bell, clapper);
+      } else if (type === "heart") {
+        const s = new THREE.Shape();
+        s.moveTo(0, -0.18);
+        s.bezierCurveTo(0.24, -0.02, 0.24, 0.2, 0.11, 0.2);
+        s.bezierCurveTo(0.03, 0.2, 0, 0.13, 0, 0.09);
+        s.bezierCurveTo(0, 0.13, -0.03, 0.2, -0.11, 0.2);
+        s.bezierCurveTo(-0.24, 0.2, -0.24, -0.02, 0, -0.18);
+        const geo = new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+        geo.center();
+        group.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xf472b6, metalness: 0.45, roughness: 0.2, emissive: 0xf472b6, emissiveIntensity: 0.25 })));
+      } else if (type === "chiikawa" || type === "hachiware" || type === "usagi") {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: createChiikawaCharmTexture(type),
+          transparent: true
+        }));
+        sp.scale.set(0.58, 0.58, 1);
+        group.add(sp);
+      }
+
+      return group;
+    }
+
+    function spawnMiniSparkleBurst(localPos) {
+      const count = 16;
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      const vels = [];
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = localPos.x;
+        pos[i * 3 + 1] = localPos.y;
+        pos[i * 3 + 2] = localPos.z;
+        vels.push(new THREE.Vector3(
+          (Math.random() - 0.5) * 0.08,
+          (Math.random() - 0.5) * 0.08,
+          (Math.random() - 0.5) * 0.08
+        ));
+      }
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+        size: 0.18,
+        map: createGlowTexture("rgba(255,255,255,1)", "rgba(251,191,36,0.85)"),
+        transparent: true,
+        opacity: 1,
+        depthWrite: false
+      }));
+      pts.userData = { vels, life: 1 };
+      treeGroup.add(pts);
+      miniBursts.push(pts);
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function tryPlaceOrnamentOnTree(clientX, clientY) {
+      if (!threeReady || !isDecorateMode) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(raycastTargets, false);
+      if (hits.length > 0) {
+        const localPoint = treeGroup.worldToLocal(hits[0].point.clone());
+        const radial = new THREE.Vector3(localPoint.x, 0, localPoint.z).normalize();
+        localPoint.addScaledVector(radial, 0.18);
+
+        const orn = createOrnament3D(selectedOrnamentType);
+        orn.position.copy(localPoint);
+        orn.lookAt(localPoint.x * 2, localPoint.y, localPoint.z * 2);
+        orn.scale.set(0.01, 0.01, 0.01);
+        orn.userData.popProgress = 0;
+        treeGroup.add(orn);
+        userOrnaments.push(orn);
+        spawnMiniSparkleBurst(localPoint);
+      }
+    }
+
+    // Xử lý kéo xoay 360°, nghiêng lên/xuống, pinch zoom & chạm treo đồ
+    function onThreePointerDown(e) {
+      if (!treeActive) return;
+      if (e.touches && e.touches.length === 2) {
+        pinchStartDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        return;
+      }
+      isPointerDown = true;
+      dragDistance = 0;
+      const cx = e.clientX ?? (e.touches && e.touches[0].clientX) ?? 0;
+      const cy = e.clientY ?? (e.touches && e.touches[0].clientY) ?? 0;
+      pointerStartX = cx;
+      pointerStartY = cy;
+      lastPointerX = cx;
+      lastPointerY = cy;
+    }
+
+    function onThreePointerMove(e) {
+      if (e.touches && e.touches.length === 2 && pinchStartDist > 0) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        targetZoom = Math.max(7.6, Math.min(15.8, targetZoom - (dist - pinchStartDist) * 0.02));
+        pinchStartDist = dist;
+        return;
+      }
+      if (!isPointerDown) return;
+      const cx = e.clientX ?? (e.touches && e.touches[0].clientX) ?? lastPointerX;
+      const cy = e.clientY ?? (e.touches && e.touches[0].clientY) ?? lastPointerY;
+      const dx = cx - lastPointerX;
+      const dy = cy - lastPointerY;
+      lastPointerX = cx;
+      lastPointerY = cy;
+      dragDistance = Math.hypot(cx - pointerStartX, cy - pointerStartY);
+
+      if (treeGroup) {
+        treeGroup.rotation.y += dx * 0.0085;
+        rotVelY = dx * 0.004;
+        targetRotX = Math.max(-0.32, Math.min(0.42, targetRotX + dy * 0.004));
+      }
+    }
+
+    function onThreePointerUp(e) {
+      pinchStartDist = 0;
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      if (dragDistance <= 6 && isDecorateMode) {
+        const cx = e.clientX ?? (e.changedTouches && e.changedTouches[0].clientX) ?? pointerStartX;
+        const cy = e.clientY ?? (e.changedTouches && e.changedTouches[0].clientY) ?? pointerStartY;
+        tryPlaceOrnamentOnTree(cx, cy);
+      }
+    }
+
+    threeContainer.addEventListener("mousedown", onThreePointerDown);
+    window.addEventListener("mousemove", onThreePointerMove);
+    window.addEventListener("mouseup", onThreePointerUp);
+    threeContainer.addEventListener("touchstart", onThreePointerDown, { passive: true });
+    window.addEventListener("touchmove", onThreePointerMove, { passive: true });
+    window.addEventListener("touchend", onThreePointerUp);
+
+    threeContainer.addEventListener("wheel", (e) => {
+      if (!treeActive) return;
+      targetZoom = Math.max(7.6, Math.min(15.8, targetZoom + e.deltaY * 0.006));
+    }, { passive: true });
+
+    // Điều khiển thanh công cụ Tự trang trí
+    const decorateToggleBtn = document.getElementById("decorateToggleBtn");
+    const decoratorDock = document.getElementById("decoratorDock");
+    const statusHint = document.getElementById("statusHint");
+    const btnToggleRotate = document.getElementById("btnToggleRotate");
+
+    decorateToggleBtn.addEventListener("click", () => {
+      isDecorateMode = !isDecorateMode;
+      decorateToggleBtn.classList.toggle("active", isDecorateMode);
+      decoratorDock.classList.toggle("open", isDecorateMode);
+      threeContainer.classList.toggle("decorate-mode", isDecorateMode);
+      statusHint.classList.toggle("decorate-active", isDecorateMode);
+      statusHint.textContent = isDecorateMode
+        ? "Chạm vào bất kỳ khối Rubik nào trên cây để treo phụ kiện ✨"
+        : "✨ Kéo để xoay 360° • Cuộn để phóng to cây thông Rubik 3D";
+    });
+
+    btnToggleRotate.addEventListener("click", () => {
+      autoRotateEnabled = !autoRotateEnabled;
+      btnToggleRotate.classList.toggle("paused", !autoRotateEnabled);
+      btnToggleRotate.textContent = autoRotateEnabled ? "⏸️ Dừng xoay" : "▶️ Tự xoay";
+    });
+
+    document.querySelectorAll(".ornament-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".ornament-item").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedOrnamentType = btn.dataset.type;
+      });
+    });
+
+    document.getElementById("btnUndoDecor").addEventListener("click", () => {
+      if (userOrnaments.length === 0) return;
+      treeGroup.remove(userOrnaments.pop());
+    });
+
+    document.getElementById("btnClearDecor").addEventListener("click", () => {
+      while (userOrnaments.length > 0) {
+        treeGroup.remove(userOrnaments.pop());
+      }
+    });
+
+    function renderThree(time) {
+      if (!threeReady || !treeActive) return;
+
+      // Xoay mượt có quán tính
+      if (!isPointerDown) {
+        const baseSpeed = autoRotateEnabled ? 0.005 : 0;
+        treeGroup.rotation.y += rotVelY;
+        rotVelY += (baseSpeed - rotVelY) * 0.04;
+      }
+      treeGroup.rotation.x += (targetRotX - treeGroup.rotation.x) * 0.08;
+      camera.position.z += (targetZoom - camera.position.z) * 0.08;
+
+      // Khối Rubik khổng lồ trên đỉnh: tầng trên tự xoay 90° nhịp nhàng như đang giải Rubik
+      const tSec = time * 0.001;
+      if (topperTopLayer) {
+        const cycle = tSec * 0.55;
+        const stepIdx = Math.floor(cycle);
+        const frac = cycle - stepIdx;
+        // Xoay mượt trong 0.35s đầu của mỗi nhịp rồi dừng ngắm
+        const smooth = frac < 0.35 ? (0.5 - 0.5 * Math.cos((frac / 0.35) * Math.PI)) : 1;
+        topperTopLayer.rotation.y = (stepIdx + smooth) * (Math.PI / 2);
+      }
+
+      // Đèn vàng ấm nhấp nháy
+      for (let i = 0; i < fairyLights.length; i++) {
+        const sp = fairyLights[i];
+        const pulse = 0.55 + 0.45 * Math.sin(tSec * sp.userData.speed + sp.userData.phase);
+        sp.material.opacity = pulse;
+        const sc = 0.22 + 0.12 * pulse;
+        sp.scale.set(sc, sc, 1);
+      }
+
+      // Hạt tuyết/ánh sáng bay nhẹ quanh cây
+      if (vortexPoints) {
+        vortexPoints.rotation.y = -tSec * 0.2;
+        const arr = vortexPoints.geometry.attributes.position.array;
+        for (let i = 1; i < arr.length; i += 3) {
+          arr[i] += 0.01;
+          if (arr[i] > 4.2) arr[i] = -2.6;
+        }
+        vortexPoints.geometry.attributes.position.needsUpdate = true;
+      }
+
+      // Hiệu ứng pop-in cho phụ kiện người dùng treo
+      for (let i = 0; i < userOrnaments.length; i++) {
+        const o = userOrnaments[i];
+        if (o.userData.popProgress < 1) {
+          o.userData.popProgress = Math.min(1, o.userData.popProgress + 0.08);
+          const p = o.userData.popProgress;
+          const sc = p === 1 ? 1 : 1 - Math.pow(2, -8 * p) * Math.cos(p * Math.PI * 2.5);
+          o.scale.set(sc, sc, sc);
+        }
+      }
+
+      // Hạt sáng nổ nhỏ khi treo phụ kiện
+      for (let i = miniBursts.length - 1; i >= 0; i--) {
+        const b = miniBursts[i];
+        b.userData.life -= 0.032;
+        if (b.userData.life <= 0) {
+          treeGroup.remove(b);
+          miniBursts.splice(i, 1);
+          continue;
+        }
+        b.material.opacity = b.userData.life;
+        const arr = b.geometry.attributes.position.array;
+        for (let j = 0; j < b.userData.vels.length; j++) {
+          arr[j * 3] += b.userData.vels[j].x;
+          arr[j * 3 + 1] += b.userData.vels[j].y;
+          arr[j * 3 + 2] += b.userData.vels[j].z;
+        }
+        b.geometry.attributes.position.needsUpdate = true;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ========================================================================
+       4. CANVAS PHÁO GIẤY & Ô VUÔNG MÀU RUBIK KHI MỞ QUÀ
+       ======================================================================== */
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confW = 0, confH = 0;
+    const confettiParticles = [];
+
+    function initConfettiCanvas() {
+      const dpr = getDPR();
+      confW = window.innerWidth;
+      confH = window.innerHeight;
+      confettiCanvas.width = confW * dpr;
+      confettiCanvas.height = confH * dpr;
+      confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function burstConfetti(originX, originY) {
+      // Bảng màu 6 mặt Rubik cổ điển + hồng pastel
+      const colors = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#3b82f6", "#ffffff", "#f472b6"];
+      for (let i = 0; i < 140; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 12 + 3.5;
+        confettiParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4.2,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.24,
+          life: 1,
+          decay: Math.random() * 0.011 + 0.007,
+          isRubikTile: Math.random() < 0.6
+        });
+      }
+    }
+
+    function renderConfetti() {
+      if (confettiParticles.length === 0) return;
+      confettiCtx.clearRect(0, 0, confW, confH);
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const c = confettiParticles[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.2;
+        c.vx *= 0.985;
+        c.rotation += c.vRot;
+        c.life -= c.decay;
+        if (c.life <= 0) { confettiParticles.splice(i, 1); continue; }
+
+        confettiCtx.save();
+        confettiCtx.globalAlpha = c.life;
+        confettiCtx.translate(c.x, c.y);
+        confettiCtx.rotate(c.rotation);
+        confettiCtx.fillStyle = c.color;
+        if (c.isRubikTile) {
+          confettiCtx.strokeStyle = "#1e293b";
+          confettiCtx.lineWidth = 1.2;
+          confettiCtx.beginPath();
+          confettiCtx.roundRect(-c.size / 2, -c.size / 2, c.size, c.size, 2);
+          confettiCtx.fill();
+          confettiCtx.stroke();
+        } else {
+          confettiCtx.beginPath();
+          confettiCtx.arc(0, 0, c.size * 0.45, 0, Math.PI * 2);
+          confettiCtx.fill();
+        }
+        confettiCtx.restore();
+      }
+    }
+
+    /* ========================================================================
+       5. NHẠC NỀN HỘP NHẠC GIÁNG SINH (WEB AUDIO API)
+       ======================================================================== */
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let musicTimer = null;
+    let noteIndex = 0;
+
+    const NOTE_FREQ = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+    };
+
+    const CHRISTMAS_MELODY = [
+      ["G4", 0.36], ["C5", 0.36], ["C5", 0.18], ["D5", 0.18], ["C5", 0.18], ["B4", 0.18],
+      ["A4", 0.36], ["A4", 0.36], ["A4", 0.36],
+      ["D5", 0.36], ["D5", 0.18], ["E5", 0.18], ["D5", 0.18], ["C5", 0.18],
+      ["B4", 0.36], ["G4", 0.36], ["G4", 0.36],
+      ["E5", 0.36], ["E5", 0.18], ["F5", 0.18], ["E5", 0.18], ["D5", 0.18],
+      ["C5", 0.36], ["A4", 0.36], ["G4", 0.18], ["G4", 0.18],
+      ["A4", 0.36], ["D5", 0.36], ["B4", 0.36], ["C5", 0.72],
+      ["E5", 0.28], ["E5", 0.28], ["E5", 0.56],
+      ["E5", 0.28], ["E5", 0.28], ["E5", 0.56],
+      ["E5", 0.28], ["G5", 0.28], ["C5", 0.38], ["D5", 0.18], ["E5", 0.76],
+      ["F5", 0.28], ["F5", 0.28], ["F5", 0.38], ["F5", 0.18],
+      ["F5", 0.28], ["E5", 0.28], ["E5", 0.28], ["E5", 0.18],
+      ["E5", 0.28], ["D5", 0.28], ["D5", 0.28], ["E5", 0.28], ["D5", 0.56], ["G5", 0.56]
+    ];
+
+    function playCelestaNote(freq, duration) {
+      if (!audioCtx || !isMusicPlaying) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const harmonic = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const harmGain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      harmonic.type = "triangle";
+      harmonic.frequency.setValueAtTime(freq * 2, now);
+      harmGain.gain.setValueAtTime(0.15, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.085, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration * 1.45);
+
+      osc.connect(gain);
+      harmonic.connect(harmGain);
+      harmGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now); harmonic.start(now);
+      osc.stop(now + duration * 1.5); harmonic.stop(now + duration * 1.5);
+    }
+
+    function scheduleNextNote() {
+      if (!isMusicPlaying) return;
+      const [noteName, dur] = CHRISTMAS_MELODY[noteIndex];
+      playCelestaNote(NOTE_FREQ[noteName], dur);
+      noteIndex = (noteIndex + 1) % CHRISTMAS_MELODY.length;
+      musicTimer = setTimeout(scheduleNextNote, dur * 1000);
+    }
+
+    document.getElementById("musicBtn").addEventListener("click", () => {
+      const btn = document.getElementById("musicBtn");
+      const label = document.getElementById("musicLabel");
+      if (!isMusicPlaying) {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        isMusicPlaying = true;
+        btn.classList.add("playing");
+        label.textContent = "Đang phát nhạc";
+        scheduleNextNote();
+      } else {
+        isMusicPlaying = false;
+        clearTimeout(musicTimer);
+        btn.classList.remove("playing");
+        label.textContent = "Nhạc Giáng Sinh";
+      }
+    });
+
+    /* ========================================================================
+       6. LUỒNG 3 GIAI ĐOẠN: MỞ KHÓA -> CÂY THÔNG RUBIK -> HỘP QUÀ 10 GIÂY
+       ======================================================================== */
+    const lockScreen = document.getElementById("lockScreen");
+    const lockCard = document.getElementById("lockCard");
+    const passwordForm = document.getElementById("passwordForm");
+    const passwordInput = document.getElementById("passwordInput");
+    const errorMsg = document.getElementById("errorMsg");
+    const mainUI = document.getElementById("mainUI");
+    const giftContainer = document.getElementById("giftContainer");
+    const giftCenterBackdrop = document.getElementById("giftCenterBackdrop");
+    const giftTooltip = document.getElementById("giftTooltip");
+    const giftBtn = document.getElementById("giftBtn");
+    const cardModal = document.getElementById("cardModal");
+
+    let giftTimeoutId = null;
+    let hasOpenedGiftOnce = false;
+
+    passwordForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (passwordInput.value.trim() === CONFIG.PASSWORD) {
+        errorMsg.classList.remove("show");
+        lockCard.classList.remove("error-glow");
+        lockScreen.classList.add("unlocking");
+        setTimeout(() => lockScreen.classList.add("hidden"), 760);
+
+        treeActive = true;
+        threeContainer.classList.add("visible");
+        mainUI.classList.add("visible");
+
+        // Đúng 10 giây (CONFIG.GIFT_APPEAR_DELAY_MS) -> Hộp quà xuất hiện ngay giữa màn hình
+        clearTimeout(giftTimeoutId);
+        giftTimeoutId = setTimeout(() => {
+          giftCenterBackdrop.classList.add("active");
+          giftContainer.classList.add("state-center");
+        }, CONFIG.GIFT_APPEAR_DELAY_MS);
+      } else {
+        lockCard.classList.remove("shake");
+        void lockCard.offsetWidth;
+        lockCard.classList.add("shake", "error-glow");
+        errorMsg.classList.add("show");
+        passwordInput.value = "";
+        passwordInput.focus();
+      }
+    });
+
+    giftBtn.addEventListener("click", () => {
+      giftBtn.classList.add("opened");
+      const rect = giftBtn.getBoundingClientRect();
+      burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 3);
+      setTimeout(() => cardModal.classList.add("open"), 260);
+    });
+
+    function closeGreetingCard() {
+      cardModal.classList.remove("open");
+      giftCenterBackdrop.classList.remove("active");
+
+      if (!hasOpenedGiftOnce) {
+        hasOpenedGiftOnce = true;
+        giftContainer.classList.remove("state-center");
+        giftContainer.classList.add("state-docked");
+        giftTooltip.textContent = "Mở lại thiệp 🎁";
+      }
+
+      setTimeout(() => giftBtn.classList.remove("opened"), 320);
+    }
+
+    document.getElementById("closeCardX").addEventListener("click", closeGreetingCard);
+    document.getElementById("closeCardBtn").addEventListener("click", closeGreetingCard);
+    cardModal.addEventListener("click", (e) => {
+      if (e.target === cardModal) closeGreetingCard();
+    });
+
+    /* ========================================================================
+       7. VÒNG LẶP RENDER 60FPS & KHỞI TẠO
+       ======================================================================== */
+    function handleResize() {
+      initBgCanvas();
+      initConfettiCanvas();
+      if (threeReady) {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(getDPR());
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+    }
+
+    function animate(time) {
+      renderBg(time);
+      renderThree(time);
+      renderConfetti();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", handleResize);
+    window.onload = function () {
+      initThreeTree();
+      handleResize();
+      passwordInput.focus();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
